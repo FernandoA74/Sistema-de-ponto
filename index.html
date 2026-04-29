@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ponto Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos do Cabeçalho */
+        header {
+            display: none; 
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1000;
+            font-family: sans-serif;
+        }
+
+        #header-user-name {
+            flex: 1;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-center {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .profile-container {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .profile-pic {
+            width: 35px;
+            height: 35px;
+            background-color: #3498db;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        body { padding-top: 80px; } 
+        .hidden { display: none !important; }
+
+        /* Ajustes Mobile para o Header */
+        @media (max-width: 480px) {
+            header { padding: 10px; }
+            .header-center { font-size: 0.8rem; }
+            #header-user-name { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div id="header-user-name">Utilizador</div>
+        <div class="header-center">FCT/FCCN</div>
+        <div class="profile-container">
+            <div class="profile-pic" onclick="logout()" title="Sair">
+                <span id="initials">U</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="auth-container" class="container">
+        <h2 id="auth-title">Criar Conta</h2>
+        <form id="auth-form">
+            <input type="text" id="username" placeholder="Nome de Utilizador" required>
+            <input type="password" id="password" placeholder="Palavra-passe" required>
+            <p id="password-hint">Mínimo 6 caracteres, 1 número e 1 símbolo.</p>
+            <button type="submit" id="auth-btn">Registar</button>
+        </form>
+        <p id="toggle-auth">Já tem conta? <span onclick="toggleAuth()">Faça Login</span></p>
+    </div>
+
+    <div id="main-container" class="container hidden">
+        <h2>Olá, <span id="user-display"></span>!</h2>
+        <div class="actions">
+            <button id="btn-entrada" onclick="registarPonto('Entrada')">Registar Entrada</button>
+            <button id="btn-saida" onclick="registarPonto('Saída')">Registar Saída</button>
+        </div>
+
+        <hr>
+
+        <h3>Histórico</h3>
+        <div style="overflow-x: auto;">
+            <table id="logs-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Data</th>
+                        <th>Ent.</th>
+                        <th>Saí.</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
