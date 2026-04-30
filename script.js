@@ -68,31 +68,65 @@ function login(username) {
 
 function registarPonto(tipo) {
     const agora = new Date();
+    const dataCompleta = agora.toLocaleDateString();
     const dataStr = agora.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
     const horaStr = agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
-    
+
     let registros = JSON.parse(localStorage.getItem('ponto_logs')) || [];
-    let registroHoje = registros.find(r => r.user === currentUser && r.data === agora.toLocaleDateString() && !r.saida);
+
+    let registroHoje = registros.find(r => 
+        r.user === currentUser && r.data === dataCompleta
+    );
 
     if (tipo === 'Entrada') {
+
         if (registroHoje) {
-            alert("Já registou uma entrada hoje!");
+            alert("Já registou entrada hoje!");
             return;
         }
-        // Guardamos a data completa para lógica, mas formatada para exibição
+
         registros.push({ 
             user: currentUser, 
-            data: agora.toLocaleDateString(), 
+            data: dataCompleta, 
             dataExibicao: dataStr, 
             entrada: horaStr, 
-            saida: null 
+            saida: null,
+            horasTrabalhadas: null
         });
+
     } else {
+
         if (!registroHoje) {
-            alert("Não existe registo de entrada aberto.");
+            alert("Precisa primeiro registar entrada.");
             return;
         }
+
+        if (registroHoje.saida) {
+            alert("Já registou saída hoje!");
+            return;
+        }
+
+        const entradaParts = registroHoje.entrada.split(":");
+        const saidaParts = horaStr.split(":");
+
+        const entradaDate = new Date();
+        entradaDate.setHours(entradaParts[0], entradaParts[1], 0);
+
+        const saidaDate = new Date();
+        saidaDate.setHours(saidaParts[0], saidaParts[1], 0);
+
+        let diffMs = saidaDate - entradaDate;
+        let horas = (diffMs / (1000 * 60 * 60)).toFixed(2);
+
         registroHoje.saida = horaStr;
+        registroHoje.horasTrabalhadas = horas;
+
+        localStorage.setItem('ponto_logs', JSON.stringify(registros));
+
+        atualizarTabela();
+
+        alert(`Trabalhaste hoje ${horas} horas`);
+        return;
     }
 
     localStorage.setItem('ponto_logs', JSON.stringify(registros));
@@ -102,16 +136,19 @@ function registarPonto(tipo) {
 function atualizarTabela() {
     const registros = JSON.parse(localStorage.getItem('ponto_logs')) || [];
     const tbody = document.getElementById('logs-body');
-    if(!tbody) return;
-    
+    if (!tbody) return;
+
     tbody.innerHTML = '';
-    // Mostra os mais recentes primeiro
-    registros.reverse().forEach(r => {
+
+    const meusRegistos = registros.filter(r => r.user === currentUser);
+
+    meusRegistos.reverse().forEach(r => {
         const row = `<tr>
             <td>${r.user}</td>
             <td>${r.dataExibicao || r.data}</td>
             <td>${r.entrada}</td>
             <td>${r.saida || '--:--'}</td>
+            <td>${r.horasTrabalhadas ? r.horasTrabalhadas + 'h' : '--'}</td>
         </tr>`;
         tbody.innerHTML += row;
     });
@@ -125,4 +162,11 @@ function logout() {
     const header = document.getElementById('main-header');
     if(header) header.style.display = 'none';
     document.getElementById('auth-form').reset();
+}
+
+function limparHistorico() {
+    if (confirm("Tem a certeza que deseja apagar todo o histórico?")) {
+        localStorage.removeItem('ponto_logs');
+        atualizarTabela();
+    }
 }

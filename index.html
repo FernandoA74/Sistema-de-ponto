@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Ponto Digital</title>
     <link rel="stylesheet" href="style.css">
+
     <style>
-        /* Estilos do Cabeçalho */
         header {
             display: none; 
             justify-content: space-between;
@@ -50,7 +50,7 @@
             height: 35px;
             background-color: #3498db;
             border-radius: 50%;
-            border: 2px solid white;
+            border: 2px solid rgb(255, 255, 255);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -62,7 +62,6 @@
         body { padding-top: 80px; } 
         .hidden { display: none !important; }
 
-        /* Ajustes Mobile para o Header */
         @media (max-width: 480px) {
             header { padding: 10px; }
             .header-center { font-size: 0.8rem; }
@@ -70,54 +69,76 @@
         }
     </style>
 </head>
+
 <body>
 
-    <header id="main-header">
-        <div id="header-user-name">Utilizador</div>
-        <div class="header-center">FCT/FCCN</div>
-        <div class="profile-container">
-            <div class="profile-pic" onclick="logout()" title="Sair">
-                <span id="initials">U</span>
-            </div>
+<header id="main-header">
+    <div id="header-user-name">Utilizador</div>
+    <div class="header-center">FCT/FCCN</div>
+    <div class="profile-container">
+        <div class="profile-pic" onclick="logout()" title="Sair">
+            <span id="initials">U</span>
         </div>
-    </header>
+    </div>
+</header>
 
-    <div id="auth-container" class="container">
-        <h2 id="auth-title">Criar Conta</h2>
+<div id="auth-container" class="login-overlay">
+    <div class="login-box">
+        <div class="login-header">
+            <h2 id="auth-title">Login</h2>
+        </div>
+
         <form id="auth-form">
-            <input type="text" id="username" placeholder="Nome de Utilizador" required>
-            <input type="password" id="password" placeholder="Palavra-passe" required>
-            <p id="password-hint">Mínimo 6 caracteres, 1 número e 1 símbolo.</p>
-            <button type="submit" id="auth-btn">Registar</button>
+            <label>Nome de utilizador</label>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Nome de utilizador" required>
+                <span class="domain">@fct.pt</span>
+            </div>
+
+            <label>Palavra-passe</label>
+            <input type="password" id="password" placeholder="Palavra Passe" required>
+
+            <p class="forgot">Esqueceu a sua palavra passe?</p>
+
+            <button type="submit" id="auth-btn">Entrar</button>
         </form>
-        <p id="toggle-auth">Já tem conta? <span onclick="toggleAuth()">Faça Login</span></p>
+
+        <p id="toggle-auth">Não tem conta? <span onclick="toggleAuth()">Registe-se</span></p>
+    </div>
+</div>
+
+<!-- RESTO IGUAL -->
+<div id="main-container" class="container hidden">
+    <h2>Olá, <span id="user-display"></span>!</h2>
+
+    <div class="actions">
+        <button id="btn-entrada" onclick="registarPonto('Entrada')">Registar Entrada</button>
+        <button id="btn-saida" onclick="registarPonto('Saída')">Registar Saída</button>
     </div>
 
-    <div id="main-container" class="container hidden">
-        <h2>Olá, <span id="user-display"></span>!</h2>
-        <div class="actions">
-            <button id="btn-entrada" onclick="registarPonto('Entrada')">Registar Entrada</button>
-            <button id="btn-saida" onclick="registarPonto('Saída')">Registar Saída</button>
-        </div>
+    <hr>
 
-        <hr>
-
-        <h3>Histórico</h3>
-        <div style="overflow-x: auto;">
-            <table id="logs-table">
-                <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>Data</th>
-                        <th>Ent.</th>
-                        <th>Saí.</th>
-                    </tr>
-                </thead>
-                <tbody id="logs-body"></tbody>
-            </table>
-        </div>
+    <h3>Histórico</h3>
+    <button onclick="limparHistorico()" style="background:#6c757d; color:white;">
+    Limpar Histórico
+    </button>
+    <div style="overflow-x: auto;">
+        <table id="logs-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Data</th>
+                    <th>Ent.</th>
+                    <th>Saí.</th>
+                    <th>Horas</th>
+                </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+        </table>
     </div>
+</div>
 
-    <script src="script.js"></script>
+<script src="script.js"></script>
+
 </body>
 </html>
