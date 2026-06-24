@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Sistema de Ponto</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>s
+
+<div class="login-overlay">
+    <div class="login-box">
+        <div class="login-header">
+            <h2 id="auth-title">Login</h2>
+        </div>
+
+        <form id="auth-form">
+            <label>Nome de utilizador</label>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Nome de utilizador" required>
+                <span class="domain">@fct.pt</span>
+            </div>
+
+            <label>Palavra-passe</label>
+            <input type="password" id="password" placeholder="Palavra Passe" required>
+
+            <p id="error-msg" style="color:red; font-size:0.85rem; display:none;"></p>
+
+            <p class="forgot">Esqueceu a sua palavra passe?</p>
+
+            <button type="submit" id="auth-btn">Entrar</button>
+        </form>
+
+        <p id="toggle-auth">
+            Não tem conta? <span onclick="toggleAuth()" style="cursor:pointer; color:blue;">Registe-se</span>
+        </p>
+    </div>
+</div>
+
+<script>
+    let isLoginMode = true;
+    const passwordRegex = /^(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{6,}$/;
+
+    function toggleAuth() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? 'Login' : 'Criar Conta';
+        document.getElementById('auth-btn').innerText = isLoginMode ? 'Entrar' : 'Registar';
+        document.getElementById('toggle-auth').innerHTML = isLoginMode
+            ? 'Não tem conta? <span onclick="toggleAuth()" style="cursor:pointer; color:blue;">Registe-se</span>'
+            : 'Já tem conta? <span onclick="toggleAuth()" style="cursor:pointer; color:blue;">Faça Login</span>';
+        showError('');
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('error-msg');
+        el.innerText = msg;
+        el.style.display = msg ? 'block' : 'none';
+    }
+
+    function setLoading(loading) {
+        const btn = document.getElementById('auth-btn');
+        btn.disabled = loading;
+        btn.innerText = loading ? 'A carregar...' : (isLoginMode ? 'Entrar' : 'Registar');
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value;
+
+        if (!isLoginMode) {
+            // --- REGISTO ---
+            if (!passwordRegex.test(pass)) {
+                showError("A password precisa de 6+ caracteres, 1 número e 1 símbolo.");
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const res = await fetch('api/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ acao: 'registar', username: user, password: pass })
+                });
+                const data = await res.json();
+                if (data.sucesso) {
+                    alert("Conta criada com sucesso!");
+                    toggleAuth();
+                } else {
+                    showError(data.erro || "Erro ao criar conta.");
+                }
+            } catch {
+                showError("Erro de ligação ao servidor.");
+            }
+            setLoading(false);
+
+        } else {
+            // --- LOGIN ---
+            setLoading(true);
+            try {
+                const res = await fetch('api/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ acao: 'login', username: user, password: pass })
+                });
+                const data = await res.json();
+                if (data.sucesso) {
+                    localStorage.setItem('sessionUser', data.username);
+                    window.location.href = 'index.html';
+                } else {
+                    showError(data.erro || "Credenciais inválidas.");
+                }
+            } catch {
+                showError("Erro de ligação ao servidor.");
+            }
+            setLoading(false);
+        }
+    });
+</script>
+
+</body>
+</html>
